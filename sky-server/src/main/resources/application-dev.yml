@@ -1,0 +1,32 @@
+spring:
+  config:
+    import: optional:file:./config/sky-platform.local.yml
+
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: ${SKY_DEV_DB_HOST:127.0.0.1}
+    port: ${SKY_DEV_DB_PORT:3306}
+    database: ${SKY_DEV_DB_NAME:sky_take_out}
+    username: ${SKY_DEV_DB_USER:root}
+    password: ${SKY_DEV_DB_PASSWORD:}
+  redis:
+    host: ${SKY_DEV_REDIS_HOST:127.0.0.1}
+    port: ${SKY_DEV_REDIS_PORT:6379}
+    password: ${SKY_DEV_REDIS_PASSWORD:}
+    database: ${SKY_DEV_REDIS_DATABASE:0}
+  alioss:
+    endpoint: ${SKY_ALIOSS_ENDPOINT:}
+    access-key-id: ${SKY_ALIOSS_ACCESS_KEY_ID:}
+    access-key-secret: ${SKY_ALIOSS_ACCESS_KEY_SECRET:}
+    bucket-name: ${SKY_ALIOSS_BUCKET_NAME:}
+  wechat:
+    appid: ${SKY_WECHAT_APPID:}
+    secret: ${SKY_WECHAT_SECRET:}
+    mchid: ${SKY_WECHAT_MCHID:}
+    mchSerialNo: ${SKY_WECHAT_MCH_SERIAL_NO:}
+    privateKeyFilePath: ${SKY_WECHAT_PRIVATE_KEY_FILE_PATH:}
+    apiV3Key: ${SKY_WECHAT_API_V3_KEY:}
+    weChatPayCertFilePath: ${SKY_WECHAT_PAY_CERT_FILE_PATH:}
+    notifyUrl: ${SKY_WECHAT_NOTIFY_URL:}
+    refundNotifyUrl: ${SKY_WECHAT_REFUND_NOTIFY_URL:}
