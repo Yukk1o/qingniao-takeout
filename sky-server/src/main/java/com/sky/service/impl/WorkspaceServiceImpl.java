@@ -1,7 +1,7 @@
 package com.sky.service.impl;
 
 import com.sky.constant.StatusConstant;
-import com.sky.entity.Orders;
+import com.sky.order.model.OrderStatus;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.SetmealMapper;
@@ -54,7 +54,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         //查询总订单数
         Integer totalOrderCount = orderMapper.countByMap(map);
 
-        map.put("status", Orders.COMPLETED);
+        map.put("status", OrderStatus.COMPLETED.name());
         //营业额
         Double turnover = orderMapper.sumByMap(map);
         turnover = turnover == null? 0.0 : turnover;
@@ -93,21 +93,21 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     public OrderOverViewVO getOrderOverView() {
         Map map = new HashMap();
         map.put("begin", LocalDateTime.now().with(LocalTime.MIN));
-        map.put("status", Orders.TO_BE_CONFIRMED);
+        map.put("status", OrderStatus.PENDING_ACCEPTANCE.name());
 
         //待接单
         Integer waitingOrders = orderMapper.countByMap(map);
 
-        //待派送
-        map.put("status", Orders.CONFIRMED);
+        //待出餐
+        map.put("status", OrderStatus.ACCEPTED.name());
         Integer deliveredOrders = orderMapper.countByMap(map);
 
         //已完成
-        map.put("status", Orders.COMPLETED);
+        map.put("status", OrderStatus.COMPLETED.name());
         Integer completedOrders = orderMapper.countByMap(map);
 
         //已取消
-        map.put("status", Orders.CANCELLED);
+        map.put("status", OrderStatus.CANCELLED.name());
         Integer cancelledOrders = orderMapper.countByMap(map);
 
         //全部订单

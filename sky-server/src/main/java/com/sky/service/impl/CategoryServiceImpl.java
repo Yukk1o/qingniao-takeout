@@ -1,7 +1,6 @@
 package com.sky.service.impl;
 
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.mybatisflex.core.paginate.Page;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.context.BaseContext;
@@ -53,7 +52,7 @@ public class CategoryServiceImpl implements CategoryService {
         //category.setCreateUser(BaseContext.getCurrentId());
         //category.setUpdateUser(BaseContext.getCurrentId());
 
-        categoryMapper.insert(category);
+        categoryMapper.insertCategory(category);
     }
 
     /**
@@ -62,10 +61,8 @@ public class CategoryServiceImpl implements CategoryService {
      * @return
      */
     public PageResult pageQuery(CategoryPageQueryDTO categoryPageQueryDTO) {
-        PageHelper.startPage(categoryPageQueryDTO.getPage(),categoryPageQueryDTO.getPageSize());
-        //下一条sql进行分页，自动加入limit关键字分页
         Page<Category> page = categoryMapper.pageQuery(categoryPageQueryDTO);
-        return new PageResult(page.getTotal(), page.getResult());
+        return new PageResult(page.getTotalRow(), page.getRecords());
     }
 
     /**
@@ -88,7 +85,7 @@ public class CategoryServiceImpl implements CategoryService {
         }
 
         //删除分类数据
-        categoryMapper.deleteById(id);
+        categoryMapper.deleteCategoryById(id);
     }
 
     /**
@@ -103,7 +100,7 @@ public class CategoryServiceImpl implements CategoryService {
         //category.setUpdateTime(LocalDateTime.now());
         //category.setUpdateUser(BaseContext.getCurrentId());
 
-        categoryMapper.update(category);
+        categoryMapper.updateCategory(category);
     }
 
     /**
@@ -118,7 +115,7 @@ public class CategoryServiceImpl implements CategoryService {
                 //.updateTime(LocalDateTime.now())
                 //.updateUser(BaseContext.getCurrentId())
                 .build();
-        categoryMapper.update(category);
+        categoryMapper.updateCategory(category);
     }
 
     /**

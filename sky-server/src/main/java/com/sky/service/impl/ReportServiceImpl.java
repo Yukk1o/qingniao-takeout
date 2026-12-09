@@ -2,7 +2,7 @@ package com.sky.service.impl;
 
 import com.sky.service.ReportService;
 import com.sky.dto.GoodsSalesDTO;
-import com.sky.entity.Orders;
+import com.sky.order.model.OrderStatus;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.WorkspaceService;
@@ -69,7 +69,7 @@ public class ReportServiceImpl implements ReportService {
             Map map = new HashMap();
             map.put("begin", beginTime);
             map.put("end", endTime);
-            map.put("status", Orders.COMPLETED);
+            map.put("status", OrderStatus.COMPLETED.name());
             Double turnover = orderMapper.sumByMap(map);
             turnover = turnover == null ? 0.0 : turnover;
             turnoverList.add(turnover);
@@ -163,7 +163,7 @@ public class ReportServiceImpl implements ReportService {
             Integer orderCount = getOrderCount(beginTime, endTime, null);
 
             //查询每天的有效订单数 select count(id) from orders where order_time > ? and order_time < ? and status = 5
-            Integer validOrderCount = getOrderCount(beginTime, endTime, Orders.COMPLETED);
+            Integer validOrderCount = getOrderCount(beginTime, endTime, OrderStatus.COMPLETED);
 
             orderCountList.add(orderCount);
             validOrderCountList.add(validOrderCount);
@@ -198,11 +198,11 @@ public class ReportServiceImpl implements ReportService {
      * @param status
      * @return
      */
-    private Integer getOrderCount(LocalDateTime begin, LocalDateTime end, Integer status){
+    private Integer getOrderCount(LocalDateTime begin, LocalDateTime end, OrderStatus status) {
         Map map = new HashMap();
         map.put("begin",begin);
         map.put("end",end);
-        map.put("status",status);
+        map.put("status", status == null ? null : status.name());
 
         return orderMapper.countByMap(map);
     }

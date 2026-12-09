@@ -21,3 +21,7 @@ out/
 ### OS ###
 .DS_Store
 Thumbs.db
+
+# 本机配置
+/.env
+/config/sky-platform.local.yml

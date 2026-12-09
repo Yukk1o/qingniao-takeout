@@ -1,7 +1,6 @@
 package com.sky.service.impl;
 
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.mybatisflex.core.paginate.Page;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.DishDTO;
@@ -52,7 +51,7 @@ public class DishServiceImpl implements DishService {
         BeanUtils.copyProperties(dishDTO, dish);
 
         //向菜品表插入1条数据
-        dishMapper.insert(dish);
+        dishMapper.insertDish(dish);
 
         //获取insert语句生成的主键值
         Long dishId = dish.getId();
@@ -74,9 +73,8 @@ public class DishServiceImpl implements DishService {
      * @return
      */
     public PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) {
-        PageHelper.startPage(dishPageQueryDTO.getPage(), dishPageQueryDTO.getPageSize());
         Page<DishVO> page = dishMapper.pageQuery(dishPageQueryDTO);
-        return new PageResult(page.getTotal(), page.getResult());
+        return new PageResult(page.getTotalRow(), page.getRecords());
     }
 
     /**
@@ -104,7 +102,7 @@ public class DishServiceImpl implements DishService {
 
         //删除菜品表中的菜品数据
         for (Long id : ids) {
-            dishMapper.deleteById(id);
+            dishMapper.deleteDishById(id);
             //删除菜品关联的口味数据
             dishFlavorMapper.deleteByDishId(id);
         }
@@ -141,7 +139,7 @@ public class DishServiceImpl implements DishService {
         BeanUtils.copyProperties(dishDTO, dish);
 
         //修改菜品表基本信息
-        dishMapper.update(dish);
+        dishMapper.updateDish(dish);
 
         //删除原有的口味数据
         dishFlavorMapper.deleteByDishId(dishDTO.getId());
@@ -169,7 +167,7 @@ public class DishServiceImpl implements DishService {
                 .id(id)
                 .status(status)
                 .build();
-        dishMapper.update(dish);
+        dishMapper.updateDish(dish);
 
         if (status == StatusConstant.DISABLE) {
             // 如果是停售操作，还需要将包含当前菜品的套餐也停售
@@ -183,7 +181,7 @@ public class DishServiceImpl implements DishService {
                             .id(setmealId)
                             .status(StatusConstant.DISABLE)
                             .build();
-                    setmealMapper.update(setmeal);
+                    setmealMapper.updateSetmeal(setmeal);
                 }
             }
         }

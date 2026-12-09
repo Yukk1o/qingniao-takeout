@@ -1,7 +1,6 @@
 package com.sky.service.impl;
 
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.mybatisflex.core.paginate.Page;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.PasswordConstant;
 import com.sky.constant.StatusConstant;
@@ -91,7 +90,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         //employee.setCreateUser(BaseContext.getCurrentId());
         //employee.setUpdateUser(BaseContext.getCurrentId());
 
-        employeeMapper.insert(employee);
+        employeeMapper.insertEmployee(employee);
     }
 
     /**
@@ -101,14 +100,10 @@ public class EmployeeServiceImpl implements EmployeeService {
      * @return
      */
     public PageResult pageQuery(EmployeePageQueryDTO employeePageQueryDTO) {
-        // select * from employee limit 0,10
-        //开始分页查询
-        PageHelper.startPage(employeePageQueryDTO.getPage(), employeePageQueryDTO.getPageSize());
-
         Page<Employee> page = employeeMapper.pageQuery(employeePageQueryDTO);
 
-        long total = page.getTotal();
-        List<Employee> records = page.getResult();
+        long total = page.getTotalRow();
+        List<Employee> records = page.getRecords();
 
         return new PageResult(total, records);
     }
@@ -131,7 +126,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .id(id)
                 .build();
 
-        employeeMapper.update(employee);
+        employeeMapper.updateEmployee(employee);
     }
 
     /**
@@ -158,6 +153,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         //employee.setUpdateTime(LocalDateTime.now());
         //employee.setUpdateUser(BaseContext.getCurrentId());
 
-        employeeMapper.update(employee);
+        employeeMapper.updateEmployee(employee);
     }
 }

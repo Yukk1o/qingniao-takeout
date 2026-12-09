@@ -3,7 +3,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.sky.mapper.OrderMapper">
 
-    <insert id="insert" parameterType="Orders" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertOrder" parameterType="com.sky.business.order.persistence.Orders" useGeneratedKeys="true" keyProperty="id">
         insert into orders (number, status, user_id, address_book_id, order_time, checkout_time, pay_method, pay_status,
                             amount, remark, phone, address, consignee, estimated_delivery_time, delivery_status,
                             pack_amount, tableware_number, tableware_status)
@@ -13,7 +13,7 @@
                 #{deliveryStatus},#{packAmount}, #{tablewareNumber}, #{tablewareStatus})
     </insert>
 
-    <update id="update" parameterType="com.sky.entity.Orders">
+    <update id="updateOrder" parameterType="com.sky.business.order.persistence.Orders">
         update orders
         <set>
             <if test="cancelReason != null and cancelReason!='' ">
@@ -43,31 +43,6 @@
         </set>
         where id = #{id}
     </update>
-
-    <select id="pageQuery" resultType="Orders">
-        select * from orders
-        <where>
-            <if test="number != null and number!=''">
-                and number like concat('%',#{number},'%')
-            </if>
-            <if test="phone != null and phone!=''">
-                and phone like concat('%',#{phone},'%')
-            </if>
-            <if test="userId != null">
-                and user_id = #{userId}
-            </if>
-            <if test="status != null">
-                and status = #{status}
-            </if>
-            <if test="beginTime != null">
-                and order_time &gt;= #{beginTime}
-            </if>
-            <if test="endTime != null">
-                and order_time &lt;= #{endTime}
-            </if>
-        </where>
-        order by order_time desc
-    </select>
 
     <select id="sumByMap" resultType="java.lang.Double">
         select sum(amount) from orders
@@ -100,7 +75,7 @@
     <select id="getSalesTop10" resultType="com.sky.dto.GoodsSalesDTO">
         select od.name, sum(od.number) number
         from order_detail od,orders o
-        where od.order_id = o.id and o.status = 5
+        where od.order_id = o.id and o.status = 'COMPLETED'
         <if test="begin != null">
             and o.order_time &gt; #{begin}
         </if>

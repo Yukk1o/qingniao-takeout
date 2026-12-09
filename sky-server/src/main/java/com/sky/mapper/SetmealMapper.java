@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
-import com.github.pagehelper.Page;
+import com.mybatisflex.core.BaseMapper;
+import com.mybatisflex.core.paginate.Page;
 import com.sky.annotation.AutoFill;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface SetmealMapper {
+public interface SetmealMapper extends BaseMapper<Setmeal> {
 
     /**
      * 根据分类id查询套餐的数量
@@ -32,7 +33,7 @@ public interface SetmealMapper {
      * @param setmeal
      */
     @AutoFill(OperationType.UPDATE)
-    void update(Setmeal setmeal);
+    void updateSetmeal(Setmeal setmeal);
 
     /**
      * 新增套餐
@@ -40,14 +41,17 @@ public interface SetmealMapper {
      * @param setmeal
      */
     @AutoFill(OperationType.INSERT)
-    void insert(Setmeal setmeal);
+    void insertSetmeal(Setmeal setmeal);
 
     /**
      * 分页查询
      * @param setmealPageQueryDTO
      * @return
      */
-    Page<SetmealVO> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO);
+    default Page<SetmealVO> pageQuery(SetmealPageQueryDTO setmealPageQueryDTO) {
+        return xmlPaginate("pageQuery", XmlQueryPage.of(setmealPageQueryDTO.getPage(), setmealPageQueryDTO.getPageSize()),
+                Map.of("filter", setmealPageQueryDTO));
+    }
 
     /**
      * 根据id查询套餐
@@ -62,7 +66,7 @@ public interface SetmealMapper {
      * @param setmealId
      */
     @Delete("delete from setmeal where id = #{id}")
-    void deleteById(Long setmealId);
+    void deleteSetmealById(Long setmealId);
 
     /**
      * 根据id查询套餐和套餐菜品关系

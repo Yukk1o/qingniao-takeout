@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
-import com.github.pagehelper.Page;
+import com.mybatisflex.core.BaseMapper;
+import com.mybatisflex.core.paginate.Page;
 import com.sky.annotation.AutoFill;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
@@ -14,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface DishMapper {
+public interface DishMapper extends BaseMapper<Dish> {
 
     /**
      * 根据分类id查询菜品数量
@@ -31,7 +32,7 @@ public interface DishMapper {
      * @param dish
      */
     @AutoFill(value = OperationType.INSERT)
-    void insert(Dish dish);
+    void insertDish(Dish dish);
 
     /**
      * 菜品分页查询
@@ -39,7 +40,10 @@ public interface DishMapper {
      * @param dishPageQueryDTO
      * @return
      */
-    Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO);
+    default Page<DishVO> pageQuery(DishPageQueryDTO dishPageQueryDTO) {
+        return xmlPaginate("pageQuery", XmlQueryPage.of(dishPageQueryDTO.getPage(), dishPageQueryDTO.getPageSize()),
+                Map.of("filter", dishPageQueryDTO));
+    }
 
     /**
      * 根据主键查询菜品
@@ -56,7 +60,7 @@ public interface DishMapper {
      * @param id
      */
     @Delete("delete from dish where id = #{id}")
-    void deleteById(Long id);
+    void deleteDishById(Long id);
 
     /**
      * 根据id动态修改菜品数据
@@ -64,7 +68,7 @@ public interface DishMapper {
      * @param dish
      */
     @AutoFill(value = OperationType.UPDATE)
-    void update(Dish dish);
+    void updateDish(Dish dish);
 
     /**
      * 动态条件查询菜品

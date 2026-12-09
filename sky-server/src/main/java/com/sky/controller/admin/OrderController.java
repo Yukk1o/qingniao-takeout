@@ -1,12 +1,11 @@
 package com.sky.controller.admin;
 
 import com.sky.dto.OrdersCancelDTO;
-import com.sky.dto.OrdersConfirmDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersRejectionDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
-import com.sky.service.OrderService;
+import com.sky.business.order.service.OrderService;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderVO;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -68,12 +67,26 @@ public class OrderController {
     /**
      * 接单
      *
-     * @return
+     * @param id 订单 ID
+     * @return 接单结果
      */
-    @PutMapping("/confirm")
+    @PutMapping("/confirm/{id}")
     @Operation(summary = "接单")
-    public Result confirm(@RequestBody OrdersConfirmDTO ordersConfirmDTO) {
-        orderService.confirm(ordersConfirmDTO);
+    public Result confirm(@PathVariable("id") Long id) {
+        orderService.confirm(id);
+        return Result.success();
+    }
+
+    /**
+     * 商家确认出餐
+     *
+     * @param id 订单 ID
+     * @return 出餐结果
+     */
+    @PutMapping("/food-ready/{id}")
+    @Operation(summary = "确认出餐")
+    public Result foodReady(@PathVariable("id") Long id) {
+        orderService.markFoodReady(id);
         return Result.success();
     }
 
@@ -114,14 +127,15 @@ public class OrderController {
     }
 
     /**
-     * 完成订单
+     * 确认订单送达
      *
-     * @return
+     * @param id 订单 ID
+     * @return 送达结果
      */
-    @PutMapping("/complete/{id}")
-    @Operation(summary = "完成订单")
-    public Result complete(@PathVariable("id") Long id) {
-        orderService.complete(id);
+    @PutMapping("/delivered/{id}")
+    @Operation(summary = "确认送达")
+    public Result delivered(@PathVariable("id") Long id) {
+        orderService.markDelivered(id);
         return Result.success();
     }
 }

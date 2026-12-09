@@ -3,30 +3,41 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.sky.mapper.DishMapper">
 
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertDish" useGeneratedKeys="true" keyProperty="id">
         insert into dish (name, category_id, price, image, description, create_time, update_time, create_user,
                           update_user, status)
         values (#{name}, #{categoryId}, #{price}, #{image}, #{description}, #{createTime}, #{updateTime}, #{createUser},
                 #{updateUser}, #{status})
     </insert>
 
-    <select id="pageQuery" resultType="com.sky.vo.DishVO">
-        select d.* , c.name as categoryName from dish d left outer join category c on d.category_id = c.id
+    <sql id="pageQueryFrom">
+        from dish d left outer join category c on d.category_id = c.id
         <where>
-            <if test="name != null">
-                and d.name like concat('%',#{name},'%')
+            <if test="filter.name != null">
+                and d.name like concat('%',#{filter.name},'%')
             </if>
-            <if test="categoryId != null">
-                and d.category_id = #{categoryId}
+            <if test="filter.categoryId != null">
+                and d.category_id = #{filter.categoryId}
             </if>
-            <if test="status != null">
-                and d.status = #{status}
+            <if test="filter.status != null">
+                and d.status = #{filter.status}
             </if>
         </where>
+    </sql>
+
+    <select id="pageQuery" resultType="com.sky.vo.DishVO">
+        select d.* , c.name as categoryName
+        <include refid="pageQueryFrom"/>
         order by d.create_time desc
+        limit #{pageSize} offset #{pageOffset}
     </select>
 
-    <update id="update">
+    <select id="pageQuery_COUNT" resultType="long">
+        select count(*)
+        <include refid="pageQueryFrom"/>
+    </select>
+
+    <update id="updateDish">
         update dish
         <set>
             <if test="name != null">name = #{name},</if>

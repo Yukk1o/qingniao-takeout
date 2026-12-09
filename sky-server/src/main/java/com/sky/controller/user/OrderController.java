@@ -2,9 +2,10 @@ package com.sky.controller.user;
 
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
+import com.sky.order.model.OrderStatus;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
-import com.sky.service.OrderService;
+import com.sky.business.order.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
@@ -61,7 +62,7 @@ public class OrderController {
      */
     @GetMapping("/historyOrders")
     @Operation(summary = "历史订单查询")
-    public Result<PageResult> page(int page, int pageSize, Integer status) {
+    public Result<PageResult> page(int page, int pageSize, OrderStatus status) {
         PageResult pageResult = orderService.pageQuery4User(page, pageSize, status);
         return Result.success(pageResult);
     }
@@ -88,6 +89,19 @@ public class OrderController {
     @Operation(summary = "取消订单")
     public Result cancel(@PathVariable("id") Long id) throws Exception {
         orderService.userCancelById(id);
+        return Result.success();
+    }
+
+    /**
+     * 确认收货
+     *
+     * @param id 订单 ID
+     * @return 确认结果
+     */
+    @PutMapping("/confirm-receipt/{id}")
+    @Operation(summary = "确认收货")
+    public Result confirmReceipt(@PathVariable("id") Long id) {
+        orderService.confirmReceipt(id);
         return Result.success();
     }
 

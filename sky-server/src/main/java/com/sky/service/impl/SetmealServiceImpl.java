@@ -1,7 +1,6 @@
 package com.sky.service.impl;
 
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.mybatisflex.core.paginate.Page;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
@@ -51,7 +50,7 @@ public class SetmealServiceImpl implements SetmealService {
         BeanUtils.copyProperties(setmealDTO, setmeal);
 
         //向套餐表插入数据
-        setmealMapper.insert(setmeal);
+        setmealMapper.insertSetmeal(setmeal);
 
         //获取生成的套餐id
         Long setmealId = setmeal.getId();
@@ -75,9 +74,8 @@ public class SetmealServiceImpl implements SetmealService {
         int pageNum = setmealPageQueryDTO.getPage();
         int pageSize = setmealPageQueryDTO.getPageSize();
 
-        PageHelper.startPage(pageNum, pageSize);
         Page<SetmealVO> page = setmealMapper.pageQuery(setmealPageQueryDTO);
-        return new PageResult(page.getTotal(), page.getResult());
+        return new PageResult(page.getTotalRow(), page.getRecords());
     }
 
     /**
@@ -97,7 +95,7 @@ public class SetmealServiceImpl implements SetmealService {
 
         ids.forEach(setmealId -> {
             //删除套餐表中的数据
-            setmealMapper.deleteById(setmealId);
+            setmealMapper.deleteSetmealById(setmealId);
             //删除套餐菜品关系表中的数据
             setmealDishMapper.deleteBySetmealId(setmealId);
         });
@@ -125,7 +123,7 @@ public class SetmealServiceImpl implements SetmealService {
         BeanUtils.copyProperties(setmealDTO, setmeal);
 
         //1、修改套餐表，执行update
-        setmealMapper.update(setmeal);
+        setmealMapper.updateSetmeal(setmeal);
 
         //套餐id
         Long setmealId = setmealDTO.getId();
@@ -165,7 +163,7 @@ public class SetmealServiceImpl implements SetmealService {
                 .id(id)
                 .status(status)
                 .build();
-        setmealMapper.update(setmeal);
+        setmealMapper.updateSetmeal(setmeal);
     }
 
     /**
