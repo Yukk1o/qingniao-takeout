@@ -1,0 +1,104 @@
+meta:
+  theme: tech-blue
+  layout: horizontal
+  profile: default
+  canvas: 1120x396
+  title: "青鸟外卖部署架构"
+  description: "商家管理端通过 Nginx 访问后台接口和 WebSocket，用户端直接访问用户接口。Spring Boot 使用 MySQL 和 Redis。"
+nodes:
+  - id: admin
+    label: "商家管理端 · Vue 2 · TypeScript"
+    type: service
+    size: xl
+    position: { x: 136, y: 160 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#DCE5EE"
+  - id: buyer
+    label: "用户端调用方 · HTTP API"
+    type: service
+    size: xl
+    position: { x: 136, y: 308 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#DCE5EE"
+  - id: nginx
+    label: "Nginx · 静态页面 · 反向代理"
+    type: service
+    size: large
+    position: { x: 388, y: 160 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#DCE5EE"
+  - id: backend
+    label: "Spring Boot · Java 25 · 单体应用"
+    type: service
+    size: xl
+    position: { x: 680, y: 234 }
+    style:
+      fillColor: "#EAF3FF"
+      strokeColor: "#9BBBE4"
+  - id: mysql
+    label: "MySQL 8.4 · 业务数据持久化"
+    type: database
+    size: xl
+    position: { x: 984, y: 160 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#DCE5EE"
+  - id: redis
+    label: "Redis 7.4 · 门店营业状态"
+    type: database
+    size: xl
+    position: { x: 984, y: 308 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#DCE5EE"
+edges:
+  - from: admin
+    to: nginx
+    type: primary
+    style:
+      strokeColor: "#70839C"
+      exitX: 1
+      exitY: 0.500
+      entryX: 0
+      entryY: 0.500
+  - from: nginx
+    to: backend
+    type: primary
+    label: "/api · /ws"
+    style:
+      strokeColor: "#70839C"
+      exitX: 1
+      exitY: 0.500
+      entryX: 0
+      entryY: 0.206
+  - from: buyer
+    to: backend
+    type: primary
+    label: "/user"
+    style:
+      strokeColor: "#70839C"
+      exitX: 1
+      exitY: 0.500
+      entryX: 0
+      entryY: 0.794
+  - from: backend
+    to: mysql
+    type: primary
+    style:
+      strokeColor: "#70839C"
+      exitX: 1
+      exitY: 0.206
+      entryX: 0
+      entryY: 0.500
+  - from: backend
+    to: redis
+    type: primary
+    style:
+      strokeColor: "#70839C"
+      exitX: 1
+      exitY: 0.794
+      entryX: 0
+      entryY: 0.500
