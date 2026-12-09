@@ -1,0 +1,79 @@
+name: sky-platform-test
+
+services:
+  mysql:
+    build:
+      context: ./db
+    environment:
+      MYSQL_DATABASE: sky_take_out_test
+      MYSQL_USER: sky_test
+      MYSQL_PASSWORD: ${SKY_TEST_DB_PASSWORD:-sky-test-db}
+      MYSQL_ROOT_PASSWORD: ${SKY_TEST_ROOT_PASSWORD:-sky-test-root}
+      MYSQL_ROOT_HOST: localhost
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${SKY_TEST_DB_PORT:-13306}:3306"
+    volumes:
+      - type: tmpfs
+        target: /var/lib/mysql
+        tmpfs:
+          size: 1073741824
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --protocol=tcp --host=127.0.0.1 --user="$$MYSQL_USER"
+          --password="$$MYSQL_PASSWORD" "$$MYSQL_DATABASE"
+          --execute='SELECT id FROM employee LIMIT 1' >/dev/null 2>&1
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    volumes:
+      - type: tmpfs
+        target: /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+    environment:
+      SPRING_PROFILES_ACTIVE: compose
+      SKY_TEST_DB_PASSWORD: ${SKY_TEST_DB_PASSWORD:-sky-test-db}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SKY_TEST_API_PORT:-18080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/user/shop/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend/admin
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    ports:
+      - "127.0.0.1:${SKY_TEST_WEB_PORT:-18081}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

@@ -1,0 +1,9 @@
+.git
+.idea
+.env*
+frontend/
+**/target
+**/application-dev.yml
+**/application-local.yml
+
+config/sky-platform.local.yml

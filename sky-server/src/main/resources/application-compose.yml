@@ -1,0 +1,28 @@
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: mysql
+    port: 3306
+    database: sky_take_out_test
+    username: sky_test
+    password: ${SKY_TEST_DB_PASSWORD:sky-test-db}
+  redis:
+    host: redis
+    port: 6379
+    password: ""
+    database: 0
+  alioss:
+    endpoint: ""
+    access-key-id: ""
+    access-key-secret: ""
+    bucket-name: ""
+  wechat:
+    appid: ""
+    secret: ""
+    mchid: ""
+    mchSerialNo: ""
+    privateKeyFilePath: ""
+    apiV3Key: ""
+    weChatPayCertFilePath: ""
+    notifyUrl: ""
+    refundNotifyUrl: ""
