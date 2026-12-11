@@ -1,66 +1,30 @@
 <h1 align="center">青鸟外卖</h1>
 
-<p align="center">面向单店商家的订单管理与配送履约项目</p>
+<p align="center">从单店订单履约起步的外卖平台改造项目</p>
 
 <p align="center">
-  <a href="#项目介绍">项目介绍</a> ·
-  <a href="#核心特性">核心特性</a> ·
+  <a href="#项目简介">项目简介</a> ·
   <a href="#界面预览">界面预览</a> ·
-  <a href="#项目架构">项目架构</a> ·
-  <a href="#快速开始">快速开始</a> ·
-  <a href="https://github.com/Yukk1o/qingniao-takeout/wiki">改造笔记</a> ·
-  <a href="#开发进度">开发进度</a>
+  <a href="#快速启动">快速启动</a> ·
+  <a href="#已实现功能">已实现功能</a> ·
+  <a href="#模拟器">模拟器</a> ·
+  <a href="#技术栈与项目结构">技术栈与项目结构</a> ·
+  <a href="https://github.com/Yukk1o/qingniao-takeout/wiki">Wiki</a>
 </p>
 
-## 项目介绍
+## 项目简介
 
-青鸟外卖基于课程版「苍穹外卖」改造，包含 Java 后端和 Vue 商家管理端。当前阶段聚焦单店订单履约，从门店接单、后厨出餐，到取餐、送达和收货确认。仓库自带 Docker Compose 测试环境和演示订单，可以直接体验这段流程。
-
-## 核心特性
-
-| 功能 | 实现 |
-| --- | --- |
-| 商家管理 | 支持员工、分类、菜品、套餐和订单管理。 |
-| 订单状态机 | 用状态与事件定义合法流转。接单、出餐、配送和收货通过数据库条件更新，避免并发操作覆盖同一次状态变更。 [订单规则](sky-server/src/main/java/com/sky/business/order/state/OrderRules.java) |
-| 后厨工作台 | 待出餐订单按接单时间排列，自动更新等待时长。接单满 15 分钟标记超时，确认出餐后进入待取餐队列。 |
-| 送达与收货 | 确认送达时记录送达时间。用户可以主动确认收货，定时任务每分钟批量处理已送达满 1 小时的待确认订单。 |
-| 可重置测试环境 | Compose 启动管理端、后端、MySQL 和 Redis，自动建表并导入演示数据。 |
+青鸟外卖基于课程版「苍穹外卖」改造，包含 Java 后端和 Vue 商家管理端。当前可以在单店测试环境体验从接单、后厨出餐、取餐和送达，到用户确认收货的完整履约流程。
 
 ## 界面预览
 
-后厨工作台 · 本地演示数据
+![商家后厨工作台，展示待出餐订单、等待时间和超时提示](https://raw.githubusercontent.com/Yukk1o/qingniao-takeout/5c65a797a4ac0ec6781a5e07a5edfece36f41716/docs/images/kitchen-queue.png)
 
-![待出餐队列按接单时间排序，并标记等待超时订单](docs/images/kitchen-queue.png)
+*后厨工作台 · 演示订单*
 
-## 项目架构
+## 快速启动
 
-![商家管理端经 Nginx 访问后台，用户端调用 Spring Boot 接口，后端连接 MySQL 和 Redis](docs/images/project-architecture.svg)
-
-### 订单履约
-
-![从待接单开始，经接单、出餐、取餐、送达，最后由用户确认或系统自动确认完成](docs/images/order-fulfillment.svg)
-
-### 技术栈
-
-| 层级 | 技术 |
-| --- | --- |
-| 后端 | Java 25、Spring Boot 4.2.0、MyBatis-Flex 1.11.8、MyBatis XML、Maven |
-| 前端 | Vue 2、TypeScript、Element UI，使用 Node.js 22 构建 |
-| 数据与部署 | MySQL 8.4、Redis 7.4、Docker Compose、Nginx |
-
-### 项目结构
-
-| 路径 | 作用 |
-| --- | --- |
-| [`sky-common`](sky-common/) | 通用代码与状态流转基础类 |
-| [`sky-pojo`](sky-pojo/) | DTO、VO 和订单状态枚举 |
-| [`sky-server`](sky-server/) | 业务接口与持久化，订单域位于 `com.sky.business.order` |
-| [`frontend/admin`](frontend/admin/) | 商家管理端 |
-| [`db`](db/) | MySQL 表结构、课程样例和演示订单 |
-
-## 快速开始
-
-启动 Docker Engine，在本机运行下列命令。
+启动 Docker Engine，在本机运行以下命令。Compose 会构建前后端、启动 MySQL 和 Redis，并初始化演示数据。
 
 ```sh
 git clone https://github.com/Yukk1o/qingniao-takeout.git
@@ -68,41 +32,60 @@ cd qingniao-takeout
 docker compose up -d --build --wait
 ```
 
-| 用途 | 本机地址与配置 |
-| --- | --- |
-| 商家管理端 | [http://127.0.0.1:18081](http://127.0.0.1:18081)，测试账号 `admin` / `123456` |
-| 后端接口 | `http://127.0.0.1:18080`，可通过 `GET /user/shop/status` 检查服务 |
-| MySQL | `127.0.0.1:13306`，库 `sky_take_out_test`，测试账号 `sky_test` / `sky-test-db` |
+| 服务 | 本机地址 | 测试配置 |
+| --- | --- | --- |
+| 商家管理端 | [127.0.0.1:18081](http://127.0.0.1:18081) | `admin` / `123456` |
+| Java 后端 | `127.0.0.1:18080` | `GET /user/shop/status` 可检查服务 |
+| MySQL | `127.0.0.1:13306` | 数据库 `sky_take_out_test`，账号 `sky_test` / `sky-test-db` |
 
-MySQL 和 Redis 使用临时存储，停止或重建对应容器会清除当轮数据。要恢复初始样例，从仓库根目录执行 `docker compose up -d --build --force-recreate --wait`。只重启后端可保留当轮数据。
+### 体验一笔订单
 
-### 演示订单
+1. 登录商家管理端，在「订单管理 → 待接单」找到预置的已付款订单 `900002`。
+2. 接单后，在后厨工作台或订单管理中确认出餐。到「待取餐」确认取餐，再在「配送中」确认送达。
+3. 在订单详情查看送达时间和「已送达，待确认」。订单所属用户可调用 `PUT /user/order/confirm-receipt/{id}`，送达满 1 小时也会由系统自动确认。
 
-1. 登录管理端，在「订单管理 → 待接单」找到样例单 `900002`。它由初始化脚本预置为已付款。
-2. 接单后到「待出餐」确认出餐，再到「待取餐」确认取餐。
-3. 在「配送中」确认送达，在「全部订单」打开详情，查看送达时间和「已送达，待确认」状态。
-4. 当前订单的登录用户可以通过 `PUT /user/order/confirm-receipt/{id}` 确认收货，也可用送达超过 1 小时的测试数据验证定时任务。
-
-样例单 `900001` 初始化为待付款，用于观察未支付订单的处理。
+订单 `900001` 是待付款样例。MySQL 和 Redis 使用临时存储，停止或重建对应容器会清除本轮数据。需要恢复演示数据时执行 `docker compose up -d --force-recreate --wait`。
 
 <details>
 <summary>IDEA、远程 Docker 与本地开发</summary>
 
-IDEA 的 Docker Compose 运行配置使用 [compose.yaml](compose.yaml)，项目名填写 `sky-platform-test`。端口默认只监听 Docker 宿主机的回环地址。连接远程宿主机时，可通过 SSH 转发所需端口。
+IDEA 的 Docker Compose 运行配置使用 [compose.yaml](compose.yaml)，默认项目名为 `sky-platform-test`。端口默认绑定 Docker 宿主机的回环地址，远程使用时可通过 SSH 转发。
 
 ```sh
 ssh -N -L 18081:127.0.0.1:18081 -L 18080:127.0.0.1:18080 -L 13306:127.0.0.1:13306 用户名@服务器地址
 ```
 
-可用 `SKY_TEST_WEB_PORT`、`SKY_TEST_API_PORT`、`SKY_TEST_DB_PORT` 和 `SKY_TEST_DB_PASSWORD` 覆盖测试配置。
+测试端口和数据库密码可通过 `SKY_TEST_WEB_PORT`、`SKY_TEST_API_PORT`、`SKY_TEST_DB_PORT` 和 `SKY_TEST_DB_PASSWORD` 覆盖。
 
-本地构建后端使用 `mvn -pl sky-server -am -DskipTests package`。运行时可通过环境变量或 Git 忽略的 `config/sky-platform.local.yml` 提供 `dev` 配置。Docker 测试环境使用单独的 `compose` 配置。 [后端 Dockerfile](Dockerfile) · [前端 Dockerfile](frontend/admin/Dockerfile)
+本地构建后端使用 `mvn -pl sky-server -am -DskipTests package`。运行时可通过环境变量或 Git 忽略的 `config/sky-platform.local.yml` 提供 `dev` 配置。Docker 测试环境使用 `compose` 配置。 [后端 Dockerfile](Dockerfile) · [管理端 Dockerfile](frontend/admin/Dockerfile)
 
 </details>
 
-## 开发进度
+## 已实现功能
 
-| S01 交付项 | 进度 |
+| 模块 | 已可体验的能力 |
 | --- | --- |
-| 订单履约、后厨出餐和收货确认 | 已实现，可用样例订单演示 |
-| 支付与超时取消并发验收 | 待实现。先接 Mock 策略，再用支付宝沙箱验证支付通知、查单和关单。 [Issue #1](https://github.com/Yukk1o/qingniao-takeout/issues/1) |
+| 商家管理 | 员工、分类、菜品、套餐与订单管理。 |
+| 订单状态机 | 支持未支付时主动取消或超时取消，以及接单、出餐、取餐、送达和确认收货。状态变更使用带原状态条件的数据库更新。 [订单流转规则](sky-server/src/main/java/com/sky/business/order/state/OrderRules.java) |
+| 后厨工作台 | 按接单时间展示待出餐订单，实时更新等待时长，等待满 15 分钟标记超时。 |
+| 送达与收货 | 确认送达时记录时间。用户可主动确认，后台每分钟批量处理送达满 1 小时的待确认订单。 |
+| 测试环境 | 通过 Compose 初始化数据库和示例订单，复现接单到收货的流程。 |
+
+[当前部署架构](https://raw.githubusercontent.com/Yukk1o/qingniao-takeout/5c65a797a4ac0ec6781a5e07a5edfece36f41716/docs/images/project-architecture.svg) · [订单履约图](https://raw.githubusercontent.com/Yukk1o/qingniao-takeout/5c65a797a4ac0ec6781a5e07a5edfece36f41716/docs/images/order-fulfillment.svg)
+
+## 模拟器
+
+独立的 Go 测试模块，定义客户、商家和骑手的动作与状态协议，提供账号绑定接口及三端协议测试。支持从美团运单 ZIP 或 CSV 按日期和片区读取下单需求。 [模拟器 README](simulator/README.md)
+
+## 技术栈与项目结构
+
+| 路径 | 用途与技术 |
+| --- | --- |
+| [sky-server/](sky-server/) | Java 25、Spring Boot 4.2、MyBatis-Flex 与 MyBatis XML。订单域位于 `com.sky.business.order`。 |
+| [sky-common/](sky-common/) · [sky-pojo/](sky-pojo/) | 通用组件、状态流转基础类、DTO 和 VO。 |
+| [frontend/admin/](frontend/admin/) | Vue 2、TypeScript、Element UI 商家管理端，使用 Node.js 22 构建。 |
+| [db/](db/) · [compose.yaml](compose.yaml) | MySQL 8.4 表结构与演示数据。Compose 编排后端、MySQL、Redis 7.4 和 Nginx 管理端。 |
+
+## 改造笔记
+
+订单状态机、并发更新与后厨工作台的设计背景见 [GitHub Wiki](https://github.com/Yukk1o/qingniao-takeout/wiki)。
